@@ -953,4 +953,11 @@ auth.onChange((event, session) => {
     onSession(session);
   }, 0);
 });
-auth.getSession().then((s) => { if (!s) show("auth"); });
+// Filet de sécurité : si la connexion au serveur échoue ou traîne, on ne reste jamais bloqué sur l'écran de démarrage.
+function bootFallback(msg) {
+  if (!$("#boot").hidden) { show("auth"); if (msg) authMsg(msg); }
+}
+setTimeout(() => bootFallback("Le serveur met du temps à répondre. Réessaie dans un instant."), 8000);
+auth.getSession()
+  .then((s) => { if (!s) show("auth"); })
+  .catch((e) => bootFallback(errText(e, "Connexion impossible pour le moment. Réessaie dans un instant.")));
